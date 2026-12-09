@@ -212,9 +212,6 @@
   </div>
 
   <script>
-    /* =========================================================================
-       1. CROSS-BROWSER ROUNDED RECTANGLE HELPER
-       ========================================================================= */
     function pathRoundedRect(ctx, x, y, w, h, radii) {
       let tl, tr, br, bl;
       if (Array.isArray(radii)) {
@@ -240,9 +237,6 @@
       ctx.closePath();
     }
 
-    /* =========================================================================
-       2. MANDATORY CELESTA BELL MUSIC BOX ("We Wish You a Merry Christmas")
-       ========================================================================= */
     class ChristmasBellBox {
       constructor(onNoteCallback) {
         this.ctx = null;
@@ -377,9 +371,6 @@
       }
     }
 
-    /* =========================================================================
-       3. RICH INTERACTIVE CHRISTMAS CANVAS SCENE
-       ========================================================================= */
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
 
@@ -510,9 +501,6 @@
     initStarsAndSnow();
     buildTree();
 
-    /* =========================================================================
-       4. VECTOR CHRISTMAS ICONS ON CANVAS
-       ========================================================================= */
     function drawHolidayIcon(ctx, type, size) {
       ctx.save();
       const s = size;
@@ -668,9 +656,6 @@
       ctx.restore();
     }
 
-    /* =========================================================================
-       5. PARTICLE & FIREWORK SPAWNERS
-       ========================================================================= */
     function spawnBurst(x, y, { power = 1, iconCount = 8, softAmbient = false } = {}) {
       const sparkCount = softAmbient ? 14 : Math.floor(36 * power);
       for (let i = 0; i < sparkCount; i++) {
@@ -740,9 +725,6 @@
       if (!santaSleigh) launchSantaSleigh();
     }
 
-    /* =========================================================================
-       6. TAP INTERACTION (TAP ANYWHERE ON SCREEN, 5 TIMES -> REVEAL)
-       ========================================================================= */
     const promptWrap = document.getElementById("prompt-wrap");
     const promptText = document.getElementById("prompt-text");
     const wishStage = document.getElementById("wish-stage");
@@ -806,9 +788,6 @@
       windTarget = (e.clientX / W - 0.5) * 1.4;
     });
 
-    /* =========================================================================
-       7. SCENIC DRAWING LAYERS
-       ========================================================================= */
     function drawAurora() {
       ctx.save();
       ctx.globalCompositeOperation = "screen";
@@ -1234,9 +1213,6 @@
       }
     }
 
-    /* =========================================================================
-       8. MAIN ANIMATION LOOP
-       ========================================================================= */
     function animate() {
       try {
         time += 1;
