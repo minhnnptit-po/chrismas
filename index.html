@@ -22,7 +22,6 @@
       --bg-mid: #0b2419;
       --bg-bot: #040d09;
       --gold: #ffe08a;
-      --gold-rich: #f5c35b;
       --cream: #fff8eb;
       --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
       --font-italic: 'Cormorant Garamond', Georgia, serif;
@@ -58,20 +57,18 @@
       cursor: pointer;
     }
 
-    /* Subtle film texture */
     .vignette {
       position: fixed;
       inset: 0;
       z-index: 2;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 48%, transparent 52%, rgba(2, 8, 5, 0.58) 100%);
+      background: radial-gradient(circle at 50% 48%, transparent 54%, rgba(2, 8, 5, 0.52) 100%);
     }
 
-    /* Prompt hint before 5th tap (never reveals tap count) */
     .prompt-wrap {
       position: fixed;
       left: 50%;
-      top: calc(15% + env(safe-area-inset-top, 0px));
+      top: calc(14% + env(safe-area-inset-top, 0px));
       transform: translateX(-50%);
       z-index: 5;
       pointer-events: none;
@@ -91,11 +88,11 @@
       gap: 0.55rem;
       padding: 0.55rem 1.2rem;
       border-radius: 999px;
-      background: rgba(8, 26, 18, 0.55);
-      border: 1px solid rgba(255, 224, 138, 0.34);
+      background: rgba(8, 26, 18, 0.58);
+      border: 1px solid rgba(255, 224, 138, 0.36);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 20px rgba(255, 215, 115, 0.14);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 20px rgba(255, 215, 115, 0.16);
       font-size: clamp(0.84rem, 2.6vw, 0.98rem);
       letter-spacing: 0.03em;
       color: var(--cream);
@@ -120,11 +117,10 @@
       100% { transform: rotate(360deg) scale(1); }
     }
 
-    /* Final Wish at Upper Stage */
     .wish-stage {
       position: fixed;
       left: 50%;
-      top: calc(18% + env(safe-area-inset-top, 0px));
+      top: calc(17% + env(safe-area-inset-top, 0px));
       transform: translateX(-50%) scale(0.92);
       z-index: 6;
       pointer-events: none;
@@ -147,12 +143,11 @@
       letter-spacing: -0.01em;
       color: #fffaf0;
       text-shadow:
-        0 2px 14px rgba(255, 214, 112, 0.65),
-        0 0 36px rgba(255, 190, 75, 0.45),
+        0 2px 14px rgba(255, 214, 112, 0.68),
+        0 0 36px rgba(255, 190, 75, 0.48),
         0 6px 24px rgba(0, 0, 0, 0.72);
     }
 
-    /* Signature positioned precisely at ~3/4 of screen height */
     .signature-stage {
       position: fixed;
       left: 50%;
@@ -179,11 +174,11 @@
       color: var(--gold);
       padding: 0.25rem 1.1rem;
       border-radius: 999px;
-      background: rgba(5, 18, 12, 0.38);
+      background: rgba(5, 18, 12, 0.42);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       text-shadow:
-        0 2px 12px rgba(255, 206, 95, 0.7),
+        0 2px 12px rgba(255, 206, 95, 0.72),
         0 4px 16px rgba(0, 0, 0, 0.85);
     }
 
@@ -201,7 +196,6 @@
   <canvas id="scene"></canvas>
   <div class="vignette" aria-hidden="true"></div>
 
-  <!-- Subtle encouraging prompt (never reveals count) -->
   <div id="prompt-wrap" class="prompt-wrap">
     <div class="prompt-pill">
       <span class="prompt-star">✦</span>
@@ -209,19 +203,45 @@
     </div>
   </div>
 
-  <!-- Final Greeting -->
   <div id="wish-stage" class="wish-stage" aria-live="polite">
     <h1 class="wish-text">Giáng sinh vui vẻ nha cậuuu</h1>
   </div>
 
-  <!-- Signature at 3/4 Frame -->
   <div id="signature-stage" class="signature-stage">
     <p class="signature-text">-minh</p>
   </div>
 
   <script>
     /* =========================================================================
-       1. MANDATORY CELESTA BELL MUSIC BOX ("We Wish You a Merry Christmas")
+       1. CROSS-BROWSER ROUNDED RECTANGLE HELPER
+       ========================================================================= */
+    function pathRoundedRect(ctx, x, y, w, h, radii) {
+      let tl, tr, br, bl;
+      if (Array.isArray(radii)) {
+        [tl = 0, tr = 0, br = 0, bl = 0] = radii;
+      } else {
+        tl = tr = br = bl = radii || 0;
+      }
+      const maxR = Math.min(Math.abs(w), Math.abs(h)) * 0.5;
+      tl = Math.min(tl, maxR);
+      tr = Math.min(tr, maxR);
+      br = Math.min(br, maxR);
+      bl = Math.min(bl, maxR);
+
+      ctx.moveTo(x + tl, y);
+      ctx.lineTo(x + w - tr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+      ctx.lineTo(x + w, y + h - br);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+      ctx.lineTo(x + bl, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+      ctx.lineTo(x, y + tl);
+      ctx.quadraticCurveTo(x, y, x + tl, y);
+      ctx.closePath();
+    }
+
+    /* =========================================================================
+       2. MANDATORY CELESTA BELL MUSIC BOX ("We Wish You a Merry Christmas")
        ========================================================================= */
     class ChristmasBellBox {
       constructor(onNoteCallback) {
@@ -237,108 +257,25 @@
           C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0
         };
 
-        // Full arrangement of "We Wish You a Merry Christmas"
         this.score = [
-          // "We wish you a Merry Christmas"
           [N.D4, N.G3, 1],
           [N.G4, N.G3, 1], [N.G4, null, 0.5], [N.A4, null, 0.5], [N.G4, null, 0.5], [N.Fs4, null, 0.5],
           [N.E4, N.C4, 1], [N.E4, null, 1], [N.E4, null, 1],
 
-          // "We wish you a Merry Christmas"
           [N.A4, N.D4, 1], [N.A4, null, 0.5], [N.B4, null, 0.5], [N.A4, null, 0.5], [N.G4, null, 0.5],
           [N.Fs4, N.D4, 1], [N.D4, null, 1], [N.D4, null, 1],
 
-          // "We wish you a Merry Christmas"
           [N.B4, N.G3, 1], [N.B4, null, 0.5], [N.C5, null, 0.5], [N.B4, null, 0.5], [N.A4, null, 0.5],
           [N.G4, N.E4, 1], [N.E4, null, 1], [N.D4, null, 0.5], [N.D4, null, 0.5],
 
-          // "And a Happy New Year!"
           [N.E4, N.C4, 1], [N.A4, N.D4, 1], [N.Fs4, N.D4, 1],
           [N.G4, N.G3, 2], [N.D4, null, 1],
 
-          // "Good tidings we bring"
           [N.G4, N.G3, 1], [N.G4, null, 1], [N.G4, null, 1],
           [N.Fs4, N.D4, 2], [N.Fs4, null, 1],
 
-          // "To you and your kin"
           [N.G4, N.E4, 1], [N.Fs4, null, 1], [N.E4, null, 1],
           [N.D4, N.B3, 2], [N.A4, null, 1],
 
-          // "Good tidings for Christmas"
           [N.B4, N.G3, 1], [N.A4, null, 0.5], [N.A4, null, 0.5], [N.G4, null, 0.5], [N.G4, null, 0.5],
           [N.D5, N.D4, 1], [N.D4, null, 1], [N.D4, null, 0.5], [N.D4, null, 0.5],
-
-          // "And a Happy New Year!"
-          [N.E4, N.C4, 1], [N.A4, N.D4, 1], [N.Fs4, N.D4, 1],
-          [N.G4, N.G3, 2.5], [null, null, 0.5]
-        ];
-
-        this.beatMs = 340;
-      }
-
-      unlock() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          this.ctx = new AudioCtx();
-        }
-        if (this.ctx.state === "suspended") {
-          this.ctx.resume().catch(() => {});
-        }
-        if (!this.isPlaying && this.ctx.state === "running") {
-          this.isPlaying = true;
-          this.loop();
-        }
-      }
-
-      playCelesta(freq, vol = 0.09, decay = 2.1) {
-        if (!this.ctx || !freq || this.ctx.state !== "running") return;
-        const now = this.ctx.currentTime;
-
-        const osc1 = this.ctx.createOscillator();
-        const osc2 = this.ctx.createOscillator();
-        const osc3 = this.ctx.createOscillator();
-        const g1 = this.ctx.createGain();
-        const g2 = this.ctx.createGain();
-        const g3 = this.ctx.createGain();
-
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(freq, now);
-
-        osc2.type = "triangle";
-        osc2.frequency.setValueAtTime(freq * 2, now);
-
-        osc3.type = "sine";
-        osc3.frequency.setValueAtTime(freq * 4, now);
-
-        g1.gain.setValueAtTime(0.0001, now);
-        g1.gain.linearRampToValueAtTime(vol, now + 0.015);
-        g1.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-
-        g2.gain.setValueAtTime(0.0001, now);
-        g2.gain.linearRampToValueAtTime(vol * 0.24, now + 0.01);
-        g2.gain.exponentialRampToValueAtTime(0.0001, now + decay * 0.45);
-
-        g3.gain.setValueAtTime(0.0001, now);
-        g3.gain.linearRampToValueAtTime(vol * 0.08, now + 0.006);
-        g3.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-
-        osc1.connect(g1);
-        osc2.connect(g2);
-        osc3.connect(g3);
-        g1.connect(this.ctx.destination);
-        g2.connect(this.ctx.destination);
-        g3.connect(this.ctx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc3.start(now);
-        osc1.stop(now + decay + 0.05);
-        osc2.stop(now + decay + 0.05);
-        osc3.stop(now + 0.35);
-      }
-
-      playChimeAccent(level) {
-        this.unlock();
-        const scale = [523.25, 587.33, 659.25, 783.99, 1046.5];
-        const f = scale[Math.min(level - 1
